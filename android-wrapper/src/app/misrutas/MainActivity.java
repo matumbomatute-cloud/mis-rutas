@@ -2,6 +2,9 @@ package app.misrutas;
 
 import android.app.Activity;
 import android.os.Bundle;
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.webkit.GeolocationPermissions;
 import android.webkit.WebChromeClient;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -19,7 +22,10 @@ import java.util.Locale;
 public class MainActivity extends Activity {
     private WebView web;
     private ValueCallback<Uri[]> fileCallback;
+    private GeolocationPermissions.Callback geoCallback;
+    private String geoOrigin;
     private static final int PICK_FILE = 42;
+    private static final int REQUEST_LOCATION = 43;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -27,6 +33,7 @@ public class MainActivity extends Activity {
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
         web.getSettings().setDatabaseEnabled(true);
+        web.getSettings().setGeolocationEnabled(true);
         web.getSettings().setAllowFileAccess(true);
         web.getSettings().setAllowContentAccess(true);
         web.setWebViewClient(new WebViewClient() {
@@ -50,6 +57,15 @@ public class MainActivity extends Activity {
             }
         });
         web.setWebChromeClient(new WebChromeClient() {
+            @Override public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
+                if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+                    callback.invoke(origin, true, false);
+                } else {
+                    geoOrigin = origin;
+                    geoCallback = callback;
+                    requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION}, REQUEST_LOCATION);
+                }
+            }
             @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
                 if (fileCallback != null) fileCallback.onReceiveValue(null);
                 fileCallback = callback;
@@ -85,6 +101,16 @@ public class MainActivity extends Activity {
             Uri[] files = result == RESULT_OK && data != null && data.getData() != null ? new Uri[]{data.getData()} : null;
             fileCallback.onReceiveValue(files);
             fileCallback = null;
+        }
+    }
+
+    @Override public void onRequestPermissionsResult(int request, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(request, permissions, results);
+        if (request == REQUEST_LOCATION && geoCallback != null) {
+            boolean granted = results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED;
+            geoCallback.invoke(geoOrigin, granted, false);
+            geoCallback = null;
+            geoOrigin = null;
         }
     }
 

@@ -3,8 +3,8 @@ MIS RUTAS — PAQUETE PARA UN REPOSITORIO NUEVO
 
 Esta carpeta contiene el proyecto web y el proyecto Android de Mis Rutas.
 La versión incluye bienvenida y acceso, perfil con foto, cambio/recuperación de
-contraseña, cuatro mapas, rutas importadas en GPX/TCX, estadísticas, logros y
-categorías personalizadas (Entreno, Carrera, Natación, etc.).
+contraseña, cuatro mapas, rutas importadas en GPX/TCX, estadísticas, logros,
+categorías personalizadas, perfiles sociales con privacidad y grupos de actividades.
 
 CREAR UN REPOSITORIO NUEVO EN GITHUB
 -----------------------------------
@@ -16,17 +16,54 @@ CREAR UN REPOSITORIO NUEVO EN GITHUB
    descomprimidos (index.html, config.js, etc.) y pulsa Commit changes.
 5. Para mostrarlo como web, abre Settings > Pages y configura Deploy from a branch,
    rama main y carpeta /(root). GitHub te enseñará la dirección pública.
-6. En Supabase > Authentication > URL Configuration, añade esa dirección a
-   Redirect URLs para que funcionen los enlaces de confirmar correo y recuperar clave.
-   Para restablecer la clave desde la APK, añade también misrutas://recovery a Redirect URLs.
+6. Con la dirección de la web que te dio GitHub Pages, dile a Supabase que puede volver
+   a esa dirección después de confirmar un correo o recuperar una contraseña:
+   a. Abre Supabase e ingresa al proyecto que usa la app.
+   b. En el menú de la izquierda entra en Authentication y luego en URL Configuration.
+   c. Busca Redirect URLs, pulsa Add URL y pega la dirección completa de GitHub Pages.
+      Tiene esta forma: https://TU-USUARIO.github.io/NOMBRE-DEL-REPOSITORIO/
+      Sustituye las dos partes en mayúsculas por las tuyas y conserva la barra final.
+   d. Pulsa Save changes.
+   Si también quieres usar la recuperación de contraseña en el APK, repite Add URL con
+   esta dirección exacta: misrutas://recovery
 
-SUPABASE
---------
-config.js conecta a la instancia Supabase que ya se usó para la versión funcional.
-La clave incluida es publicable y está diseñada para usarse en navegador. Si quieres
-un espacio de prueba separado, crea otro proyecto Supabase, ejecuta supabase.sql en
-SQL Editor y sustituye SUPABASE_URL y SUPABASE_ANON_KEY en config.js. No pegues nunca
-una clave secret ni service_role en este archivo.
+SUPABASE: ¿TENGO QUE CAMBIAR ALGO?
+---------------------------------
+El archivo config.js ya apunta al mismo proyecto de Supabase que usa la versión que
+probaste. Para conservar esa cuenta y sus datos, no cambies config.js.
+
+Para que funcionen las nuevas opciones sociales, actualiza las tablas de Supabase:
+1. En el repositorio ya creado, sube/reemplaza los archivos nuevos de este ZIP, incluido
+   supabase.sql. Si aún no creaste el repositorio, sube todos los archivos del ZIP.
+2. En Supabase abre SQL Editor > New query.
+3. Abre el archivo supabase.sql de este ZIP con un editor de texto, copia todo el contenido
+   y pégalo en el cuadro de SQL Editor. Pulsa Run.
+   Esto añade las tablas y reglas de la Comunidad. No elimina las rutas ya guardadas.
+4. Recarga la página de la app. Cada persona debe iniciar sesión para usar la Comunidad.
+
+Los perfiles y actividades empiezan como privados. Para salir en «Conocer gente», cada
+persona tiene que hacer público su perfil y activar voluntariamente aparecer en búsquedas.
+La búsqueda envía la ubicación actual a Supabase para calcular la distancia; no la muestra
+a otras personas. La ubicación de búsqueda guardada en el perfil se redondea para que sea
+aproximada. La distancia mostrada es orientativa.
+
+Al crear un grupo, la app da un código de invitación. Comparte ese código solo con las personas
+que quieres que entren. Dentro del grupo se pueden publicar avisos, quedadas con fecha y hora,
+fotos y archivos GPX/TCX; los avisos aparecen a los demás miembros dentro de la app mientras
+usan la Comunidad. No son notificaciones push al teléfono cuando la app está cerrada.
+
+Solo crea otro proyecto Supabase si quieres que las pruebas estén completamente separadas,
+con cuentas y datos distintos. Es opcional y lleva estos pasos:
+1. En Supabase pulsa New project y crea un proyecto nuevo.
+2. Dentro del proyecto nuevo abre SQL Editor, crea una consulta nueva, copia allí todo el
+   contenido de supabase.sql que viene en este ZIP y pulsa Run.
+3. Abre Project Settings > API. Copia Project URL y la clave Publishable.
+4. Abre config.js con un editor de texto. Sustituye el valor de SUPABASE_URL por Project URL
+   y el de SUPABASE_ANON_KEY por Publishable key. Guarda el archivo y vuelve a subirlo a
+   GitHub para que la página use el proyecto nuevo.
+
+La Publishable key puede estar en la web. Nunca uses aquí una clave llamada Secret o
+service_role: esas claves dan acceso de administrador y deben mantenerse privadas.
 
 CATEGORÍAS PERSONALIZADAS
 -------------------------
